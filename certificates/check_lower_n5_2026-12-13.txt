@@ -1,0 +1,1 @@
+LOWER BOUND n=5: 30 constraints exact (16 tight), sum = sqrt(2)/4 + 3/4 = 1.10355339059327376220042218105 : PASS

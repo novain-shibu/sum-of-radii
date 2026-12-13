@@ -1,4 +1,4 @@
-"""Independent re-check of the LOWER bound (Lemma 4) for the sum-of-radii problem, n = 3 or 4.
+"""Independent re-check of the LOWER bound (Lemma 4) for the sum-of-radii problem, n = 3, 4 or 5.
 Reads only certificates/exact_n{n}.json (exact centres and radii as sympy expressions) and checks, exactly:
   1. every radius is positive;
   2. every disk lies inside the unit square: r_i <= x_i, 1 - x_i, y_i, 1 - y_i;
@@ -14,7 +14,8 @@ import sympy as sp
 n = int(sys.argv[1]) if len(sys.argv) > 1 else 3
 E = json.load(open(f"certificates/exact_n{n}.json"))
 X = sp.Symbol("X")
-CANTRELL = {3: 4 - 3 / sp.sqrt(2) - sp.sqrt(4 - 2 * sp.sqrt(2)), 4: 6 - 2 * sp.sqrt(2) - 2 * sp.sqrt(4 - 2 * sp.sqrt(2))}
+CANTRELL = {3: 4 - 3 / sp.sqrt(2) - sp.sqrt(4 - 2 * sp.sqrt(2)), 4: 6 - 2 * sp.sqrt(2) - 2 * sp.sqrt(4 - 2 * sp.sqrt(2)),
+            5: (3 + sp.sqrt(2)) / 4}
 V = {k: sp.sympify(v) for k, v in E["centres_radii_exact"].items()}
 x = [V[f"x{i}"] for i in range(n)]; y = [V[f"y{i}"] for i in range(n)]; r = [V[f"r{i}"] for i in range(n)]
 

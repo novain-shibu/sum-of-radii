@@ -127,8 +127,11 @@ def H_of(rho):
         H = iv.mpf([0, max(float(H.b), float(h.b))])
     return H
 rho = 1e-3
+import os
+RF = float(os.environ.get("RHO_FACTOR", "1"))  # 1 = rho*H = gamma (n = 3, 4 release); up to < 2 is allowed (step 5)
+assert 0 < RF < 2
 for _ in range(60):
-    rho = float(gamma.a.mid) / float(H_of(iv.mpf(rho)).b.mid)
+    rho = RF * float(gamma.a.mid) / float(H_of(iv.mpf(rho)).b.mid)
 rho_rig = F(rho).limit_denominator(10 ** 12) * F(999, 1000)  # rational, slightly inside
 H = H_of(iv.mpf(mpmath.mpf(rho_rig.numerator) / rho_rig.denominator))
 ok = (iv.mpf(mpmath.mpf(rho_rig.numerator) / rho_rig.denominator) * H).b <= 2 * gamma.a
@@ -138,5 +141,5 @@ assert ok
 out ={"n": n, "L_40": E["sum_40"], "dual_vertices": [[list(S), [str(v) for v in yS]] for S, yS in verts],
        "active_rows": [list(r) for r in rows], "a": a, "a_exact": f"{F(a).numerator}/{F(a).denominator}", "weights": WEIGHTS, "eps_upper": str(eps.b), "gamma_lower": str(gamma.a),
        "H_upper": str(H.b), "rho_rig": f"{rho_rig.numerator}/{rho_rig.denominator}", "rho_float": float(rho_rig)}
-json.dump(out, open(f"certificates/local_n{n}.json", "w"), indent=1)
+json.dump(out, open(os.environ.get("LOCAL_OUT", f"certificates/local_n{n}.json"), "w"), indent=1)
 print(f"LOCAL CERTIFICATE n={n}: PASS  (f <= L on the ball |c - c*| <= {float(rho_rig):.6g})")

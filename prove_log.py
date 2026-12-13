@@ -31,12 +31,26 @@ def images(c):
         if sw:
             X, Y = Y, X
         o = np.lexsort((Y, X)); out.append(np.r_[X[o], Y[o]])
+    # Ties in x (n = 5: two disks at x = 1/4 and two at x = 3/4): every renumbering that keeps x sorted is also an
+    # image of the optimum inside D. Append the missing ones after the first 8, so n = 3, 4 indices do not change.
+    seen = [tuple(v) for v in out]
+    for sx, sy, sw in itertools.product((0, 1), repeat=3):
+        X, Y = (1 - x if sx else x), (1 - y if sy else y)
+        if sw:
+            X, Y = Y, X
+        for p in itertools.permutations(range(n)):
+            if all(X[p[i]] <= X[p[i + 1]] for i in range(n - 1)):
+                v = tuple(X[list(p)]) + tuple(Y[list(p)])
+                if v not in seen:
+                    seen.append(v); out.append(np.array(v))
     return out
 
 
 IMGS = images(C0)
 
 
+DUAL = os.environ.get("DUAL", "lp")  # "lp": HiGHS per box (n = 3, 4 release); "vert": min over precomputed price vertices
+BOX_UB = bb.box_ub_vert if DUAL == "vert" else bb.box_ub
 SYM = os.environ.get("SYM", "X")  # "X": x-sort + x-mirror (v1);  "D8": x-sort + centroid in cx <= cy <= 1/2 (all 8 symmetries)
 
 
@@ -50,6 +64,8 @@ def sym_out(lo, hi):
 
 
 def in_ball(lo, hi):
+    if float((hi - lo).max()) > 2 * RHO:  # a box wider than the ball's diameter cannot lie inside it
+        return -1
     for k, c0 in enumerate(IMGS):
         far = np.maximum(np.abs(lo - c0), np.abs(hi - c0))
         if math.sqrt(float((far ** 2).sum())) <= RHO:
@@ -68,9 +84,9 @@ def node(lo, hi, parent_cert, out, stats):
     k = in_ball(lo, hi)
     if k >= 0:
         out.write(f"B {k}\n"); stats["B"] += 1; return
-    if parent_cert is not None and bb.cert_bound(parent_cert, lo, hi, n) < L:
+    if DUAL != "vert" and parent_cert is not None and bb.cert_bound(parent_cert, lo, hi, n) < L:
         out.write(fmt(parent_cert) + "\n"); stats["C"] += 1; return
-    u = bb.box_ub(lo, hi, n); cert = bb.LAST_CERT.get("c")
+    u = BOX_UB(lo, hi, n); cert = bb.LAST_CERT.get("c")
     if u < L:
         out.write(fmt(cert) + "\n"); stats["C"] += 1; return
     w = hi - lo
@@ -89,8 +105,14 @@ def work(k):
     lo = np.array(bits, float) * 0.5; hi = lo + 0.5
     stats = {"S": 0, "B": 0, "C": 0, "X": 0}
     os.makedirs(f"logs/n{n}", exist_ok=True)
+    done = f"logs/n{n}/sub{k}.done"  # resume marker, written only after the log file is complete and closed
+    if os.environ.get("RESUME") == "1" and os.path.exists(done):
+        return json.load(open(done))["stats"]
+    t = time.time()
     with gzip.open(f"logs/n{n}/sub{k}.txt.gz", "wt") as out:
         node(lo, hi, None, out, stats)
+    json.dump({"stats": stats, "seconds": round(time.time() - t, 1)}, open(done, "w"))
+    print("sub", k, stats, round(time.time() - t, 1), "s", flush=True)
     return stats
 
 
@@ -100,5 +122,6 @@ if __name__ == "__main__":
     with Pool(WORKERS) as p:
         res = p.map(work, range(2 ** (2 * n)), chunksize=1)
     tot = {k: sum(r[k] for r in res) for k in res[0]}
-    json.dump({"n": n, "sym": SYM, "totals": tot, "seconds": round(time.time() - T0, 1)}, open(f"logs/n{n}/summary.json", "w"))
+    json.dump({"n": n, "sym": SYM, "dual": DUAL, "totals": tot, "seconds": round(time.time() - T0, 1)},
+              open(f"logs/n{n}/summary.json", "w"))
     print("PROVER DONE", n, tot, round(time.time() - T0, 1), "s")

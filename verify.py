@@ -35,6 +35,18 @@ def images(c):
             X, Y = Y, X
         pts = sorted(zip(X, Y))
         out.append([p[0] for p in pts] + [p[1] for p in pts])
+    # Ties in x: every renumbering of the disks that keeps x sorted is another image of the optimum (f does not
+    # depend on the numbering). Appended after the first 8 so the n = 3, 4 indices stay the same.
+    seen = [tuple(v) for v in out]
+    for sx, sy, sw in itertools.product((0, 1), repeat=3):
+        X = [1 - v if sx else v for v in x]; Y = [1 - v if sy else v for v in y]
+        if sw:
+            X, Y = Y, X
+        for p in itertools.permutations(range(n)):
+            if all(X[p[i]] <= X[p[i + 1]] for i in range(n - 1)):
+                v = tuple(X[i] for i in p) + tuple(Y[i] for i in p)
+                if v not in seen:
+                    seen.append(v); out.append(list(v))
     return out
 
 

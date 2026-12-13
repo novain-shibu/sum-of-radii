@@ -7,7 +7,7 @@ Branch on boxes, prune those with bound < L (best known value). Surviving boxes 
 bound over all open boxes is a certified upper bound on S_n (up to LP float error; v1 = exact rational dual check).
 Symmetry: x_1 <= x_2 <= ... <= x_n (relabelling) and x_1 + x_n <= 1 (mirror in x) cut the search.
 Usage: python bb.py --n 3 --tol 1e-3"""
-import argparse, heapq, json, math, time
+import argparse, heapq, itertools, json, math, time
 import numpy as np
 from scipy.optimize import linprog
 import os
@@ -64,6 +64,62 @@ def box_ub(lo, hi, n):
     w_up = w * (1 + 4e-16)
     bound = s * (math.fsum(yp * d_up) + math.fsum(yw * w_up))
     return bound * (1 + 1e-13)  # covers rounding in the products and the sum
+
+
+_VERTS = {}
+
+
+def dual_vertices(n):
+    """Every vertex of the price polytope {y >= 0 : each radius covered with total price >= 1} (pairs in i<j order,
+    then walls), found once with exact fractions: choose k price rows and k radii whose coverage is tight, solve, keep
+    the non-negative solutions that cover every radius, drop any list that is >= another one entry by entry.
+    The radius LP bound on a box equals min over these vertices of prices . (max distances) (LP duality; the
+    right-hand sides are >= 0, so the minimum is reached at a vertex). Replaces one HiGHS solve per box by a small
+    matrix product. Soundness never depends on this list being complete: the verifier re-checks every logged list."""
+    if n in _VERTS:
+        return _VERTS[n]
+    from fractions import Fraction as Fr
+    pairs = [(i, j) for i in range(n) for j in range(i + 1, n)]
+    cols = [set(p) for p in pairs] + [{i} for i in range(n)]
+    found = set()
+    for k in range(1, n + 1):
+        for S in itertools.combinations(range(len(cols)), k):
+            for T in itertools.combinations(range(n), k):
+                M = [[Fr(1 if v in cols[s] else 0) for s in S] + [Fr(1)] for v in T]
+                ok = True
+                for c in range(k):  # exact Gauss-Jordan
+                    piv = next((r for r in range(c, k) if M[r][c] != 0), None)
+                    if piv is None:
+                        ok = False; break
+                    M[c], M[piv] = M[piv], M[c]
+                    for r in range(k):
+                        if r != c and M[r][c] != 0:
+                            f = M[r][c] / M[c][c]; M[r] = [a - f * b for a, b in zip(M[r], M[c])]
+                if not ok:
+                    continue
+                y = [Fr(0)] * len(cols)
+                for c, s in enumerate(S):
+                    y[s] = M[c][k] / M[c][c]
+                if min(y) < 0 or any(sum(y[s] for s in range(len(cols)) if v in cols[s]) < 1 for v in range(n)):
+                    continue
+                found.add(tuple(y))
+    found = sorted(found)
+    keep = [y for y in found if not any(z != y and all(a <= b for a, b in zip(z, y)) for z in found)]
+    V = np.array([[float(v) for v in y] for y in keep])
+    _VERTS[n] = V
+    return V
+
+
+def box_ub_vert(lo, hi, n):
+    """Same bound as box_ub with BB_RIGOROUS, by minimising over the precomputed price vertices."""
+    V = dual_vertices(n)
+    w, d = box_dw(lo, hi, n)
+    b = np.r_[d * (1 + 4e-16) + 1e-300, w * (1 + 4e-16)]
+    vals = V @ b
+    k = int(np.argmin(vals))
+    m = len(d)
+    LAST_CERT["c"] = (V[k, :m], V[k, m:], 1.0)
+    return float(vals[k]) * (1 + 1e-13)
 
 
 def feasible_sym(lo, hi, n):
