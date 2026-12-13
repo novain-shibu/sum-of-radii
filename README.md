@@ -1,6 +1,10 @@
 # Maximum sum of radii of 3 and 4 disks in a square: optimality proofs
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25146094.svg)](https://doi.org/10.5281/zenodo.25146094)
+
 Author: Novain Shibu (ORCID 0009-0001-5143-6088)
+Cite: Novain Shibu, *Maximum sum of radii of 3 and 4 disks in a square: computer-assisted optimality proofs*,
+Zenodo, 2026. https://doi.org/10.5281/zenodo.25146095 (v1.0.0)
 
 **Claim (computer-assisted).** Among all ways to place n disks with disjoint interiors inside a unit square, the
 largest possible sum of radii is
