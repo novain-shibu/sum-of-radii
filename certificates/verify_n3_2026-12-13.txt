@@ -1,0 +1,5 @@
+LOCAL n=3: 45 exact dual vertices, gamma >= 0.056412, H <= 5.8318, rho = 0.0096632, rho*H <= 2*gamma: True
+VERIFIED n=3: every node certified. leaves S=6966 B=484 C=70384, splits=77770
+largest certified bound outside balls = 0.796285933602 <= L_low = 0.796287456148
+PASS (X symmetry reduction): local certificate + global tiling verified for n=3. 5 s
+exit 0

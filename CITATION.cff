@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Maximum sum of radii of 3 and 4 disks in a square: computer-assisted optimality proofs"
+authors:
+  - family-names: Shibu
+    given-names: Novain
+    orcid: "https://orcid.org/0009-0001-5143-6088"
+version: "1.0.0"
+date-released: 2026-12-13
+license: MIT
+keywords:
+  - circle packing
+  - sum of radii
+  - disks in a square
+  - computer-assisted proof
+  - linear programming duality
+  - branch and bound
+abstract: "Computer-assisted proofs that the largest possible sum of radii of n disks with disjoint interiors in a unit square is 4 - 3/sqrt(2) - sqrt(4 - 2 sqrt(2)) = 0.79628745... for n = 3 and 6 - 2 sqrt(2) - 2 sqrt(4 - 2 sqrt(2)) = 1.00678847... for n = 4, attained by Cantrell's 2011 packings. Exact lower bounds, an exact local certificate, and a logged branch-and-bound search re-checked by an independent verifier in exact rational arithmetic. Not yet peer reviewed."
