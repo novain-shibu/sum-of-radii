@@ -108,7 +108,8 @@ Lemma 3, f <= L for every packing, so S_n <= L. With Lemma 4, S_n = L for n = 3,
   `check_lower.py 5`: PASS on 2026-12-13. With the v1.1.0 code, `verify.py 3` and `verify.py 4` PASS with the same
   counts, and `prove_log.py` rebuilds the shipped n = 3 and n = 4 logs exactly (every file identical).
 - A second machine (Kaggle CPU) re-ran the whole pipeline from scratch on 2026-12-01: same logs, node for node, PASS.
-- n = 5: second-machine re-run from scratch pending.
+- n = 5: a second machine (Kaggle CPU, 4 cores) re-ran the whole pipeline from scratch on 2026-12-13: same
+  ball radius rho, same logs node for node (all 1,024 log fingerprints equal), `verify.py 5` PASS.
 
 ## Known before
 Friedman's page lists n = 3, 4 and 5 as found by D. W. Cantrell in April 2011, not proved (checked 2026-12-13).

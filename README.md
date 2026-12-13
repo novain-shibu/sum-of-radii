@@ -32,8 +32,8 @@ Read PROOF.md first. Every step is either proved on paper there or checked by a 
 The n = 5 search log is too big for the repository (30.9 million boxes, 35 MB). It is attached to the v1.1.0
 release as `logs_n5.tar`: download it into this folder and run `tar -xf logs_n5.tar` (it creates logs/n5/), then
 `python verify.py 5`. `python check_logs_n5.py` checks that every unpacked file matches the fingerprints in
-certificates/n5_log_hashes.json (sha256 of each log after unzipping). You can also rebuild the log yourself (below)
-and compare the same fingerprints.
+certificates/n5_log_hashes.json (sha256 of each log after unzipping, line endings as \n). You can also rebuild
+the log yourself (below) and compare the same fingerprints.
 
 `verify.py` shares no code with the programs that made the certificates. It re-creates every box of the search
 itself and checks every claim with fractions and integer square roots.
